@@ -24,6 +24,7 @@ const kind = h("select", { onchange: () => search() }, h("option", { value: "" }
 const company = h("select", { onchange: () => search() });
 const from = h("input", { type: "date", onchange: () => search() });
 const to = h("input", { type: "date", onchange: () => search() });
+const missingBox = h("div", { "aria-live": "polite" });
 const output = h("div", { class: "stack", style: { gap: "20px" } });
 const assistant = h("div");
 
@@ -185,7 +186,7 @@ const noteForm = formOf({ class: "stack", style: { "margin-top": "16px" } }, () 
 main.append(...[
   formOf({ class: "ask", role: "search" }, () => { search(); query.blur(); }, h("label", {}, "What do you want to know?", query), h("button", { class: "primary", type: "button", "data-go": true }, "Search")),
   h("details", {}, h("summary", { class: "button" }, "Narrow the search"), h("div", { class: "form-grid", style: { "margin-top": "12px" } }, h("label", {}, "Kind", kind), h("label", {}, "Company", company), h("label", {}, "From", from), h("label", {}, "To", to))),
-  message, output, assistant,
+  message, missingBox, output, assistant,
   framed ? null : h("section", { class: "panel" }, h("header", {}, h("h2", {}, "Your sources")), h("div", { class: "body stack" }, library,
     h("label", {}, "Add text files, or a JSON file of Bloom records", file),
     h("details", {}, h("summary", { class: "button" }, "Paste an article or a note"), noteForm)))].filter(Boolean));
@@ -194,7 +195,9 @@ sampleSet = await (await fetch(new URL("./sample.json", import.meta.url))).json(
 rebuild();
 search();
 connectFrame(({ input, context }) => {
-  live = { news: input.news ?? [], research: input.research ?? [], events: input.events ?? [], statements: input.statements ?? [], instruments: input.instruments ?? (context.mode === "live" ? [] : sampleSet.instruments) };
+  live = { news: input.news ?? [], research: input.research ?? [], events: input.events ?? [], statements: input.statements ?? [], instruments: input.instruments ?? [] };
+  const missing = (context.missing ?? []).map((k) => KINDS[k]?.toLowerCase()).filter(Boolean);
+  clear(missingBox, missing.length ? notice(`Not connected in the dashboard, so not searched: ${missing.join(", ")}.`, "warn") : null);
   const before = company.value;
   try { rebuild(); } catch (error) { return clear(message, notice(errorText(error), "error")); }
   if (context.instrument && !before && [...company.options].some((o) => o.value === context.instrument)) company.value = context.instrument;

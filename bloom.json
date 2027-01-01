@@ -25,6 +25,10 @@
     {
       "name": "events",
       "from": "17"
+    },
+    {
+      "name": "instruments",
+      "from": "00"
     }
   ]
 }
