@@ -59,13 +59,19 @@ function search() {
   clear(message);
   if (!query.value.trim()) { result = null; clear(output, examples()); clear(assistant); return; }
   try {
-    result = index.search({
+    const options = {
       query: query.value, limit: 20,
       ...(kind.value ? { kinds: [kind.value] } : {}),
       ...(company.value ? { instrument: company.value } : {}),
       ...(from.value ? { from: toUTC(fromIST(from.value)) } : {}),
       ...(to.value ? { to: toUTC(fromIST(to.value, "23:59")) } : {}),
-    });
+    };
+    result = index.search(options);
+    // The dashboard chooses a company by itself, so a question about something else must still find its answer.
+    if (company.value && !result.answer) {
+      const wider = index.search({ ...options, instrument: null });
+      if (wider.answer) result = { ...wider, notes: [`Nothing about ${company.selectedOptions[0].textContent} answers this, so every company was searched.`, ...wider.notes] };
+    }
     draw();
   } catch (error) {
     clear(message, notice(errorText(error), "error"));
