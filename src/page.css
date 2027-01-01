@@ -16,3 +16,5 @@ input[type="file"] { padding: 8px; }
 .verdict { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .verdict:last-child { border-bottom: 0; }
 @media (max-width: 480px) { .ask { grid-template-columns: minmax(0, 1fr); } }
+/* iPhones and iPads give date boxes a minimum width, which pushed them past the edge */
+input { min-width: 0; }
