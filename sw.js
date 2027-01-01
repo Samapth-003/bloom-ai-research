@@ -1,5 +1,5 @@
 // Keeps the page working without a connection. The network always wins when it answers.
-const CACHE = "bloom-ai-research-5";
+const CACHE = "bloom-ai-research-6";
 const FILES = [
   "./",
   "./app.webmanifest",
